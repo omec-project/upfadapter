@@ -960,10 +960,7 @@ func TestNoRetransmissionSlipsThroughARenumber(t *testing.T) {
 
 	done := make(chan struct{})
 
-	wg.Add(1)
-
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		defer close(done)
 
 		held := relaySeq
@@ -976,13 +973,9 @@ func TestNoRetransmissionSlipsThroughARenumber(t *testing.T) {
 
 			held = next
 		}
-	}()
+	})
 
-	wg.Add(1)
-
-	go func() {
-		defer wg.Done()
-
+	wg.Go(func() {
 		for {
 			select {
 			case <-done:
@@ -996,7 +989,7 @@ func TestNoRetransmissionSlipsThroughARenumber(t *testing.T) {
 				return
 			}
 		}
-	}()
+	})
 
 	wg.Wait()
 
