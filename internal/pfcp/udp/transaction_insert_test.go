@@ -73,11 +73,7 @@ func TestPutTransactionAdmitsOneSenderPerSequence(t *testing.T) {
 	)
 
 	for range senders {
-		wg.Add(1)
-
-		go func() {
-			defer wg.Done()
-
+		wg.Go(func() {
 			msg := message.NewHeartbeatRequest(0x424242, ie.NewRecoveryTimeStamp(time.Unix(0, 0)), nil)
 
 			buf := make([]byte, msg.MarshalLen())
@@ -91,7 +87,7 @@ func TestPutTransactionAdmitsOneSenderPerSequence(t *testing.T) {
 			case errors.Is(err, ErrDuplicateSequence):
 				duplicate.Add(1)
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
